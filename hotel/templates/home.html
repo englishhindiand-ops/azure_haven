@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Azure Haven Hotel</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f5f7fa;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #0a1f44 !important;
+        }
+
+        /* Hotel Banner */
+        .banner {
+            position: relative;
+        }
+
+        .banner img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+        }
+
+        .banner-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            text-align: center;
+            -webkit-text-stroke: 1px rgb(15, 1, 1);
+        }
+
+        .banner-text h1 {
+            font-size: 50px;
+            font-weight: bold;
+        }
+        
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(to right, #0a1f44, #1e3c72);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        /* Booking Box */
+        .booking-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: -40px;
+            box-shadow: 0px 5px 20px rgba(0,0,0,0.2);
+        }
+
+        /* Room Card */
+        .room-card {
+            transition: 0.3s;
+            border: none;
+            border-radius: 15px;
+        }
+
+        .room-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0px 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .room-card img {
+            height: 220px;
+            object-fit: cover;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .price {
+            color: #d4af37;
+            font-weight: bold;
+        }
+
+        /* Facilities */
+        .facility-box {
+            padding: 20px;
+            border-radius: 10px;
+            background: white;
+            box-shadow: 0px 4px 15px rgba(0,0,0,0.1);
+            transition: 0.3s;
+        }
+
+        .facility-box:hover {
+            transform: scale(1.05);
+            background: #0a1f44;
+            color: white;
+        }
+
+        footer {
+            background: #0a1f44;
+            color: white;
+            padding: 20px;
+            margin-top: 50px;
+        }
+
+        .btn-primary {
+            background: #1e3c72;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #16325c;
+        }
+
+        footer {
+    background: linear-gradient(to right, #0a1f44, #1e3c72);
+    color: white;
+        }
+
+        footer a {
+    color: #ddd;
+    text-decoration: none;
+        }
+
+        footer a:hover {
+    color: #ffcc00;
+       }
+
+       footer ul li {
+    margin-bottom: 8px;
+       }
+    </style>
+</head>
+
+<body>
+
+<!-- 🔹 Navbar -->
+<nav class="navbar navbar-dark">
+    <div class="container">
+        <span class="navbar-brand fw-bold">Azure Haven</span>
+
+        <div>
+            {% if user.is_authenticated %}
+                <span class="text-white me-3">Hello, {{ user.username }}</span>
+
+                {% if user.is_staff %}
+                    <a href="/dashboard/" class="btn btn-warning me-2">Dashboard</a>
+                {% endif %}
+
+                <a href="/logout/" class="btn btn-danger">Logout</a>
+            {% else %}
+                <a href="/login/" class="btn btn-light me-2">Login</a>
+                <a href="/signup/" class="btn btn-success">Signup</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<!-- 🏨 Hotel Banner -->
+<div class="banner">
+    <img src="https://akm-img-a-in.tosshub.com/businesstoday/images/story/202510/68e0a971676cb-the-new-silk-sheets-whats-fueling-indias-luxury-hotel-boom-045818938-16x9.jpg">
+    <div class="banner-text">
+        <h1>Welcome to Azure Haven</h1>
+        <p>Luxury • Comfort • Experience</p>
+    </div>
+</div>
+
+<!-- 🔥 Hero -->
+<div class="hero">
+    <h2>Experience Premium Living</h2>
+    <p>Book luxury rooms at the best prices</p>
+</div>
+
+<!-- 🔥 Booking -->
+<div class="container">
+    <div class="booking-box">
+        <form action="/book/" method="GET" class="row g-3">
+
+            <div class="col-md-4">
+                <select name="room_id" class="form-control">
+                    {% for room in rooms %}
+                        <option value="{{ room.id }}">
+                            {{ room.name }} ({{ room.room_type }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <input type="date" name="check_in" class="form-control" required>
+            </div>
+
+            <div class="col-md-3">
+                <input type="date" name="check_out" class="form-control" required>
+            </div>
+
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100">Check</button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<!-- 🏨 Rooms -->
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Our Rooms</h2>
+
+    <div class="row">
+        {% for room in rooms %}
+        <div class="col-md-4">
+            <div class="card room-card mb-4">
+
+            {% if room.image_url %}
+                <img src="{{ room.image_url }}" class="card-img-top">
+            {% else %}
+                <img src="/media/default.jpg" class="card-img-top">
+            {% endif %}
+
+                <div class="card-body text-center">
+                    <h5 class="fw-bold">{{ room.name }}</h5>
+
+                    <p class="text-muted">
+                        {{ room.room_type }} • {{ room.capacity }} Guests
+                    </p>
+
+                    <h6 class="price">₹{{ room.price }} / night</h6>
+
+                    <a href="/book/?room_id={{ room.id }}" class="btn btn-dark mt-2">
+                        Book Now
+                    </a>
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ⭐ Facilities -->
+<div class="container mt-5 text-center">
+    <h2 class="mb-4">Our Facilities</h2>
+
+    <div class="row">
+
+        <!-- Swimming Pool -->
+        <div class="col-md-3">
+            <div class="facility-box">
+                <img src="https://d2ile4x3f22snf.cloudfront.net/wp-content/uploads/sites/162/2017/09/10073049/3781-Swimming-Pool-Night.jpg"
+                     class="img-fluid rounded mb-2">
+                <h5>🏊 Swimming Pool</h5>
+                <p>Relax in our luxury pool</p>
+            </div>
+        </div>
+
+        <!-- Restaurant -->
+        <div class="col-md-3">
+            <div class="facility-box">
+                <img src="https://tse3.mm.bing.net/th/id/OIP.qi4ie2QZbFTsNF36_5q8hgHaE7?w=2560&h=1705&rs=1&pid=ImgDetMain&o=7&rm=3"
+                     class="img-fluid rounded mb-2">
+                <h5>🍽️ Restaurant</h5>
+                <p>Multi-cuisine fine dining</p>
+            </div>
+        </div>
+
+        <!-- WiFi -->
+        <div class="col-md-3">
+            <div class="facility-box">
+                <img src="https://static.vecteezy.com/system/resources/previews/013/507/143/original/blue-square-sign-free-wi-fi-illustration-with-text-and-emblem-of-wireless-network-vector.jpg"
+                     class="img-fluid rounded mb-2">
+                <h5>🛜 Free WiFi</h5>
+                <p>High-speed internet access</p>
+            </div>
+        </div>
+
+        <!-- Parking -->
+        <div class="col-md-3">
+            <div class="facility-box">
+                <img src="https://tse4.mm.bing.net/th/id/OIP.yld3lyNFdOKDwSSAt3XdewHaE7?rs=1&pid=ImgDetMain&o=7&rm=3"
+                     class="img-fluid rounded mb-2">
+                <h5>🚗 Parking</h5>
+                <p>Secure parking space</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- 🔻 Footer -->
+<footer class="mt-5">
+
+    <div class="container py-5">
+        <div class="row text-start">
+
+            <!-- Hotel Info -->
+            <div class="col-md-4">
+                <h5 class="fw-bold text-warning">Azure Haven</h5>
+                <p>
+                    Experience unmatched luxury and comfort. 
+                    From premium rooms to world-class facilities, 
+                    we ensure your stay is unforgettable.
+                </p>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="col-md-2">
+                <h6 class="fw-bold text-warning">Quick Links</h6>
+                <ul class="list-unstyled">
+                    <li><a href="/">🏠 Home</a></li>
+                    <li><a href="/bookings/">📖 Bookings</a></li>
+                    <li><a href="/login/">🔐 Login</a></li>
+                    <li><a href="/signup/">📝 Signup</a></li>
+                </ul>
+            </div>
+
+            <!-- Facilities -->
+            <div class="col-md-3">
+                <h6 class="fw-bold text-warning">Facilities</h6>
+                <ul class="list-unstyled">
+                    <li>🏊 Swimming Pool</li>
+                    <li>🍽️ Restaurant</li>
+                    <li>🛜 Free WiFi</li>
+                    <li>🚗 Parking</li>
+                </ul>
+            </div>
+
+            <!-- Contact -->
+            <div class="col-md-3">
+                <h6 class="fw-bold text-warning">Contact Us</h6>
+                <p>📧 info@azurehaven.com</p>
+                <p>📞 +91 9876543210</p>
+                <p>📍 India</p>
+
+                <!-- Social Icons -->
+                <div class="mt-2">
+                    <a href="#" class="me-2">🌐</a>
+                    <a href="#" class="me-2">📘</a>
+                    <a href="#">📸</a>
+                </div>
+            </div>
+
+        </div>
+
+        <hr class="border-light">
+
+        <!-- Bottom -->
+        <div class="text-center">
+            <p class="mb-1">© 2026 Azure Haven Hotel. All rights reserved.</p>
+            <small>Luxury • Comfort • Experience</small>
+        </div>
+
+    </div>
+
+</footer>
+
+</body>
+</html>

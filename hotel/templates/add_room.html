@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Room | Admin</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(to right, #0a1f44, #1e3c72);
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0px 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .title {
+            color: #0a1f44;
+            font-weight: bold;
+        }
+
+        .btn-submit {
+            background: #d4af37;
+            border: none;
+            font-weight: bold;
+        }
+
+        .btn-submit:hover {
+            background: #b8962e;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">
+
+    <div class="col-md-5">
+        <div class="form-card">
+
+            <h3 class="text-center title mb-4">Add New Room</h3>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <!-- Room Number -->
+                <label class="form-label">Room Number</label>
+                <input type="number" name="room_number" class="form-control mb-3" placeholder="Enter room number" required>
+
+                <!-- Room Type -->
+                <label class="form-label">Room Type</label>
+                <select name="room_type" class="form-control mb-3" required>
+                    <option value="">Select Type</option>
+                    <option value="Single">Single</option>
+                    <option value="Double">Double</option>
+                    <option value="Deluxe">Deluxe</option>
+                </select>
+
+                <!-- Price -->
+                <label class="form-label">Price (₹)</label>
+                <input type="number" name="price" class="form-control mb-3" placeholder="Enter price" required>
+
+                <!-- Submit -->
+                <button class="btn btn-submit w-100">Add Room</button>
+            </form>
+
+            <!-- Back Button -->
+            <a href="/dashboard/" class="btn btn-secondary w-100 mt-3">Back to Dashboard</a>
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
